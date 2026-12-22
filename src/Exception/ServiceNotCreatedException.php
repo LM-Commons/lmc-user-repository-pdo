@@ -7,6 +7,6 @@ namespace Lmc\User\Repository\Pdo\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use RuntimeException;
 
-class ServiceNotCreatedException extends RuntimeException implements ContainerExceptionInterface
+final class ServiceNotCreatedException extends RuntimeException implements ContainerExceptionInterface
 {
 }

@@ -6,6 +6,7 @@ namespace Lmc\User\Repository\Pdo\Adapter;
 
 use Laminas\Hydrator\HydratorInterface;
 use Lmc\User\Repository\Pdo\Exception\ServiceNotCreatedException;
+use Lmc\User\Repository\Pdo\Options\Options;
 use Psr\Container\ContainerInterface;
 
 use function sprintf;
@@ -24,6 +25,8 @@ final class UserHydratorFactory
                 )
             );
         }
-        return new UserHydrator($baseHydrator);
+        /** @var Options $options */
+        $options = $container->get(Options::class);
+        return new UserHydrator($baseHydrator, $options->getIdFieldName());
     }
 }

@@ -126,6 +126,7 @@ class User implements UserInterface
     /**
      * @inheritDoc
      */
+    #[Override]
     public function getRoles(): iterable
     {
         return $this->roles;

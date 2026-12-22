@@ -18,7 +18,7 @@ use function is_object;
 use function is_string;
 use function sprintf;
 
-class PdoFactory
+final class PdoFactory
 {
     /**
      * @throws ContainerExceptionInterface
@@ -32,11 +32,21 @@ class PdoFactory
         $pdoOptions = $options->getPdo();
 
         if (
-            ! isset($pdoOptions['dsn']) && ! is_string($pdoOptions['dsn'])
+            ! is_string($pdoOptions['dsn'] ?? null)
             || isset($pdoOptions['username']) && ! is_string($pdoOptions['username'])
             || isset($pdoOptions['password']) && ! is_string($pdoOptions['password'])
         ) {
             throw new ServiceNotCreatedException('Invalid Pdo configuration');
+        }
+
+        $hydrator = $container->get('lmcuser_user_hydrator');
+        if (! $hydrator instanceof HydratorInterface) {
+            throw new ServiceNotCreatedException(
+                sprintf(
+                    "'lmcuser_user_hydrator' does not resolve to a valid hydrator; received '%s'",
+                    is_object($hydrator) ? $hydrator::class : gettype($hydrator)
+                )
+            );
         }
 
         $basePdo = new BasePDO(
@@ -49,16 +59,6 @@ class PdoFactory
         /** @var callable $userFactory */
         $userFactory = $container->get(UserInterface::class);
         $entity      = $userFactory();
-
-        $hydrator = $container->get('lmcuser_user_hydrator');
-        if (! $hydrator instanceof HydratorInterface) {
-            throw new ServiceNotCreatedException(
-                sprintf(
-                    "'lmcuser_user_hydrator' does not resolve is not a valid hydrator; received '%s'",
-                    is_object($hydrator) ? $hydrator::class : gettype($hydrator)
-                )
-            );
-        }
 
         return new Pdo(
             $basePdo,
