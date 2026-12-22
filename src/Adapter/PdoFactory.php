@@ -14,11 +14,12 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
 use function gettype;
+use function is_array;
 use function is_object;
 use function is_string;
 use function sprintf;
 
-class PdoFactory
+final class PdoFactory
 {
     /**
      * @throws ContainerExceptionInterface
@@ -29,36 +30,39 @@ class PdoFactory
         /** @var Options $options */
         $options = $container->get(Options::class);
 
-        $pdoOptions = $options->getPdo();
+        $pdoOptions    = $options->getPdo();
+        $dsn           = $pdoOptions['dsn'] ?? null;
+        $driverOptions = $pdoOptions['options'] ?? null;
 
         if (
-            ! isset($pdoOptions['dsn']) && ! is_string($pdoOptions['dsn'])
+            ! is_string($dsn)
             || isset($pdoOptions['username']) && ! is_string($pdoOptions['username'])
             || isset($pdoOptions['password']) && ! is_string($pdoOptions['password'])
+            || null !== $driverOptions && ! is_array($driverOptions)
         ) {
             throw new ServiceNotCreatedException('Invalid Pdo configuration');
         }
-
-        $basePdo = new BasePDO(
-            $pdoOptions['dsn'],
-            $pdoOptions['username'] ?? null,
-            $pdoOptions['password'] ?? null,
-            $pdoOptions['options'] ?? null,
-        );
-
-        /** @var callable $userFactory */
-        $userFactory = $container->get(UserInterface::class);
-        $entity      = $userFactory();
 
         $hydrator = $container->get('lmcuser_user_hydrator');
         if (! $hydrator instanceof HydratorInterface) {
             throw new ServiceNotCreatedException(
                 sprintf(
-                    "'lmcuser_user_hydrator' does not resolve is not a valid hydrator; received '%s'",
+                    "'lmcuser_user_hydrator' does not resolve to a valid hydrator; received '%s'",
                     is_object($hydrator) ? $hydrator::class : gettype($hydrator)
                 )
             );
         }
+
+        $basePdo = new BasePDO(
+            $dsn,
+            $pdoOptions['username'] ?? null,
+            $pdoOptions['password'] ?? null,
+            $driverOptions,
+        );
+
+        /** @var callable(): UserInterface $userFactory */
+        $userFactory = $container->get(UserInterface::class);
+        $entity      = $userFactory();
 
         return new Pdo(
             $basePdo,

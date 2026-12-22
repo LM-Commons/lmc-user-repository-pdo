@@ -20,7 +20,7 @@ use function preg_match;
 
 use const PASSWORD_BCRYPT;
 
-class Pdo implements AdapterInterface
+final class Pdo implements AdapterInterface
 {
     use EventManagerAwareTrait;
 
@@ -29,8 +29,8 @@ class Pdo implements AdapterInterface
         protected HydratorInterface $hydrator,
         protected readonly UserInterface $entityPrototype,
         protected readonly int $passwordCost,
-        protected readonly ?string $tableName = 'user',
-        protected readonly ?string $idColumn = 'id',
+        protected readonly string $tableName = 'user',
+        protected readonly string $idColumn = 'id',
     ) {
         $this->setEventManager(new EventManager());
     }
@@ -65,8 +65,10 @@ class Pdo implements AdapterInterface
     #[Override]
     public function insert(UserInterface $user): ?UserInterface
     {
-        if (! $this->isHash($user->getPassword())) {
-            $user->setPassword(password_hash($user->getPassword(), PASSWORD_BCRYPT, ['cost' => $this->passwordCost]));
+        $password = $user->getPassword();
+        Assert::string($password, 'Cannot insert a user without a password');
+        if (! $this->isHash($password)) {
+            $user->setPassword(password_hash($password, PASSWORD_BCRYPT, ['cost' => $this->passwordCost]));
         }
         $this->getEventManager()->trigger(__FUNCTION__ . '.pre', $this, ['entity' => $user]);
         $data      = $this->hydrator->extract($user);
@@ -94,8 +96,9 @@ class Pdo implements AdapterInterface
     public function update(UserInterface $user): ?UserInterface
     {
         $this->getEventManager()->trigger(__FUNCTION__ . '.pre', $this, ['entity' => $user]);
+        $id = $user->getId();
+        Assert::notNull($id, 'Cannot update a user without an id');
         $data      = $this->hydrator->extract($user);
-        $id        = $data[$this->idColumn];
         $statement = "UPDATE $this->tableName SET
                             username     = :username,
                             email        = :email,
@@ -103,7 +106,7 @@ class Pdo implements AdapterInterface
                             password     = :password,
                             state        = :state,
                             roles        = :roles
-                            WHERE id = :id";
+                            WHERE $this->idColumn = :id";
         $select    = $this->pdo->prepare($statement);
         $result    = $select->execute([
             ':username'     => $data['username'],
@@ -141,22 +144,24 @@ class Pdo implements AdapterInterface
     public function validateCredential(UserInterface $user, mixed $credential): bool
     {
         Assert::string($credential);
-        Assert::string($user->getPassword());
-        return password_verify($credential, $user->getPassword());
+        $password = $user->getPassword();
+        Assert::string($password);
+        return password_verify($credential, $password);
     }
 
     #[Override]
     public function updateCredential(UserInterface $user, mixed $credential): void
     {
         Assert::string($credential);
-        Assert::string($user->getPassword());
+        $password = $user->getPassword();
+        Assert::string($password);
         if (
             ! $this->validateCredential($user, $credential)
-            || $this->costChanged($user->getPassword(), $this->passwordCost)
+            || $this->costChanged($password, $this->passwordCost)
         ) {
             // Password was changed or cost has changed
-            $user->setPassword(password_hash((string) $credential, PASSWORD_BCRYPT, ['cost' => $this->passwordCost]));
-            $statement = "UPDATE $this->tableName SET password=:credential WHERE id=:id";
+            $user->setPassword(password_hash($credential, PASSWORD_BCRYPT, ['cost' => $this->passwordCost]));
+            $statement = "UPDATE $this->tableName SET password=:credential WHERE $this->idColumn=:id";
             $select    = $this->pdo->prepare($statement);
             $select->execute([
                 ':credential' => $user->getPassword(),
@@ -190,6 +195,6 @@ class Pdo implements AdapterInterface
     private function costChanged(string $password, int $cost): bool
     {
         $hash = explode('$', $password);
-        return $hash[2] !== (string) $cost;
+        return (int) $hash[2] !== $cost;
     }
 }

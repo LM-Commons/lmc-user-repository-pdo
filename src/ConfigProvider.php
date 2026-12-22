@@ -14,7 +14,7 @@ use Lmc\User\Repository\Pdo\Options\Options;
 use Lmc\User\Repository\Pdo\Options\OptionsFactory;
 use Lmc\User\Repository\UserInterface;
 
-class ConfigProvider
+final class ConfigProvider
 {
     public function __invoke(): array
     {

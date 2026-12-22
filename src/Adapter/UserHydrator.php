@@ -6,6 +6,7 @@ namespace Lmc\User\Repository\Pdo\Adapter;
 
 use Laminas\Hydrator\HydratorInterface;
 use Lmc\User\Repository\UserInterface as UserEntityInterface;
+use Override;
 
 use function assert;
 
@@ -20,6 +21,7 @@ final readonly class UserHydrator implements HydratorInterface
     /**
      * Extract values from an object
      */
+    #[Override]
     public function extract(object $object): array
     {
         assert($object instanceof UserEntityInterface);
@@ -35,6 +37,7 @@ final readonly class UserHydrator implements HydratorInterface
     /**
      * Hydrate $object with the provided $data.
      */
+    #[Override]
     public function hydrate(array $data, object $object): UserEntityInterface
     {
         assert($object instanceof UserEntityInterface);

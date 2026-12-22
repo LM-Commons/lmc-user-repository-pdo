@@ -1,0 +1,13 @@
+name: "Continuous Integration"
+
+on:
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+  push:
+    paths-ignore:
+      - 'docs/**'
+
+jobs:
+  ci:
+    uses: lm-commons/workflow-automation/.github/workflows/continuous-integration.yml@1.x
