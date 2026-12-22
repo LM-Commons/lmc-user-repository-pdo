@@ -26,6 +26,7 @@ final class Options extends AbstractOptions
     protected $__strictMode__ = false;
     // phpcs:enable
 
+    /** @var class-string<UserInterface> */
     protected string $userEntityClass = User::class;
 
     protected string $tableName = 'user';
@@ -42,10 +43,14 @@ final class Options extends AbstractOptions
     {
         Assert::classExists($userEntityClass);
         Assert::implementsInterface($userEntityClass, UserInterface::class);
+        /** @psalm-var class-string<UserInterface> $userEntityClass */
         $this->userEntityClass = $userEntityClass;
         return $this;
     }
 
+    /**
+     * @return class-string<UserInterface>
+     */
     public function getUserEntityClass(): string
     {
         return $this->userEntityClass;

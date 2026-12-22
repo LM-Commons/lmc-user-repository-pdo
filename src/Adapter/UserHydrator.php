@@ -6,8 +6,8 @@ namespace Lmc\User\Repository\Pdo\Adapter;
 
 use Laminas\Hydrator\HydratorInterface;
 use Lmc\User\Repository\UserInterface as UserEntityInterface;
-
 use Override;
+
 use function assert;
 
 final readonly class UserHydrator implements HydratorInterface

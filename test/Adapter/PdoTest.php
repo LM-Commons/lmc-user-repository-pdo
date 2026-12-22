@@ -218,6 +218,14 @@ final class PdoTest extends TestCase
         self::assertNull($this->adapter->update($user));
     }
 
+    public function testUpdateRejectsUserWithoutId(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cannot update a user without an id');
+
+        $this->adapter->update($this->createUser('jdoe', $this->hash('secret')));
+    }
+
     public function testUpdateTriggersPreAndPostEvents(): void
     {
         $user = $this->insertUser('jdoe');

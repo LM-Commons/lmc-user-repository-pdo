@@ -18,6 +18,7 @@ final class OptionsFactory
         assert(is_array($config));
 
         if (isset($config['lmc_user']) && is_array($config['lmc_user'])) {
+            /** @var array<string, mixed> $config */
             $config = $config['lmc_user'];
         } else {
             throw new ServiceNotCreatedException("Cannot find a configuration for 'lmc_user'");

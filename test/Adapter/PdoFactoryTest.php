@@ -110,6 +110,7 @@ final class PdoFactoryTest extends TestCase
         yield 'dsn is not a string' => [['dsn' => 42]];
         yield 'username is not a string' => [['dsn' => self::UNUSABLE_DSN, 'username' => 42]];
         yield 'password is not a string' => [['dsn' => self::UNUSABLE_DSN, 'password' => 42]];
+        yield 'options is not an array' => [['dsn' => self::UNUSABLE_DSN, 'options' => 'invalid']];
     }
 
     /**

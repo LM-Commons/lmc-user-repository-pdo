@@ -9,11 +9,12 @@ use Override;
 
 class User implements UserInterface
 {
-    protected int|string|null $id    = null;
-    protected ?string $username      = null;
-    protected ?string $password      = null;
-    protected ?string $email         = null;
-    protected ?string $displayName   = null;
+    protected int|string|null $id  = null;
+    protected ?string $username    = null;
+    protected ?string $password    = null;
+    protected ?string $email       = null;
+    protected ?string $displayName = null;
+    /** @var array<string> */
     protected array $roles           = [];
     protected int|string|null $state = null;
 
@@ -135,6 +136,7 @@ class User implements UserInterface
     #[Override]
     public function setRoles(array $roles = []): UserInterface
     {
+        /** @psalm-var array<string> $roles */
         $this->roles = $roles;
         return $this;
     }

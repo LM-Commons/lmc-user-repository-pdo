@@ -17,8 +17,7 @@ final class UserFactoryFactory
     public function __invoke(ContainerInterface $container): callable
     {
         /** @var Options $options */
-        $options = $container->get(Options::class);
-        /** @var class-string<UserInterface> $userEntityClass */
+        $options         = $container->get(Options::class);
         $userEntityClass = $options->getUserEntityClass();
 
         return static function (
